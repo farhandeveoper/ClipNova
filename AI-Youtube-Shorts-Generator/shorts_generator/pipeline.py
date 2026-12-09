@@ -35,23 +35,35 @@ def _run_local(
             "Whisper produced no segments. The video may have no detectable speech."
         )
 
+    from .local.heuristic import find_heuristic_highlights
+
     preferred_provider = (LLM_PROVIDER or "openai").strip().lower()
+    llm_fn = None
     if preferred_provider == "gemini" and GEMINI_API_KEY:
-        highlights_result = get_highlights(transcript, num_clips=num_clips, llm_fn=call_local_llm)
-        all_highlights: List[Dict] = highlights_result.get("highlights", [])
+        llm_fn = call_local_llm
     elif preferred_provider == "openai" and OPENAI_API_KEY:
-        highlights_result = get_highlights(transcript, num_clips=num_clips, llm_fn=call_local_llm)
-        all_highlights = highlights_result.get("highlights", [])
+        llm_fn = call_local_llm
     elif OPENAI_API_KEY or GEMINI_API_KEY:
         # If a key is present for either supported provider, use it even when
         # LLM_PROVIDER still has its default or a stale value.
         from .local.llm import call_gemini_llm, call_openai_llm
         llm_fn = call_openai_llm if OPENAI_API_KEY else call_gemini_llm
-        highlights_result = get_highlights(transcript, num_clips=num_clips, llm_fn=llm_fn)
-        all_highlights = highlights_result.get("highlights", [])
-    else:
-        from .local.heuristic import find_heuristic_highlights
-        print("[pipeline/local] no LLM API key configured; using offline highlight ranking", flush=True)
+
+    all_highlights: List[Dict] = []
+    if llm_fn is not None:
+        try:
+            highlights_result = get_highlights(transcript, num_clips=num_clips, llm_fn=llm_fn)
+            all_highlights = highlights_result.get("highlights", [])
+        except Exception as err:
+            print(
+                f"[pipeline/local] LLM highlight ranking failed ({err}); falling back to offline highlight ranking",
+                flush=True,
+            )
+            all_highlights = []
+
+    if not all_highlights:
+        if llm_fn is None:
+            print("[pipeline/local] no LLM API key configured; using offline highlight ranking", flush=True)
         all_highlights = find_heuristic_highlights(transcript, num_clips)
     if not all_highlights:
         raise RuntimeError("Highlight generator returned zero clips.")

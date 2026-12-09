@@ -4,16 +4,27 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-MUAPI_API_KEY = os.getenv("MUAPI_API_KEY", "").strip()
+_PLACEHOLDER_PREFIXES = ("your_", "replace_", "example_", "changeme", "sk-your")
+
+
+def _clean_secret(env_name: str) -> str:
+    val = os.getenv(env_name, "").strip()
+    low = val.lower()
+    if not val or low.endswith("_here") or any(low.startswith(p) for p in _PLACEHOLDER_PREFIXES):
+        return ""
+    return val
+
+
+MUAPI_API_KEY = _clean_secret("MUAPI_API_KEY")
 MUAPI_BASE_URL = os.getenv("MUAPI_BASE_URL", "https://api.muapi.ai/api/v1").rstrip("/")
 
 POLL_INTERVAL_SECONDS = float(os.getenv("MUAPI_POLL_INTERVAL", "5"))
 POLL_TIMEOUT_SECONDS = float(os.getenv("MUAPI_POLL_TIMEOUT", "600"))
 
 # Local-mode (--mode local) settings — only consulted when running offline.
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+OPENAI_API_KEY = _clean_secret("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_API_KEY = _clean_secret("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai").strip().lower()
 LOCAL_WHISPER_MODEL = os.getenv("LOCAL_WHISPER_MODEL", "tiny")

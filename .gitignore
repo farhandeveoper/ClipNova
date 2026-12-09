@@ -1,5 +1,6 @@
 node_modules/
 AI-Youtube-Shorts-Generator-backup/
 backend/jobs/
+backend/data/
 *.mp4
 .env

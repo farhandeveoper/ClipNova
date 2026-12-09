@@ -1,15 +1,28 @@
 import Reveal from "./Reveal";
 
-export default function Cta() {
+export default function Cta({ onAction }) {
   return (
-    <section className="max-w-[1120px] mx-auto px-6 pt-[100px] pb-5">
-      <Reveal className="text-center border border-line rounded-[32px] px-6 py-[72px] bg-[radial-gradient(500px_200px_at_50%_0,#22d36b22,transparent),#0d0d0d]">
-        <h2 className="font-display font-bold max-w-[640px] mx-auto mb-7" style={{ fontSize: "clamp(2rem,4.5vw,3rem)" }}>
-          Your next video is a week of posts.
+    <section className="max-w-[1140px] mx-auto px-6 pt-24 pb-6">
+      <Reveal className="text-center border border-line-strong rounded-[28px] px-6 py-16 bg-[radial-gradient(520px_220px_at_50%_0%,rgba(34,211,107,0.14),transparent),#0d0f0e]">
+        <p className="text-accent font-bold text-xs tracking-[0.14em] uppercase mb-3">
+          Ready to publish
+        </p>
+        <h2
+          className="font-display font-bold text-white max-w-[620px] mx-auto mb-7"
+          style={{ fontSize: "clamp(1.9rem, 4vw, 2.9rem)" }}
+        >
+          One long video is a full week of short-form posts.
         </h2>
-        <a className="bg-accent text-black font-bold rounded-full px-7 py-3 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_#22d36b44] transition-all inline-block" href="#top">
-          Get clips
-        </a>
+        <button
+          type="button"
+          onClick={() => {
+            if (onAction) onAction();
+            else window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="bg-accent hover:bg-accent-dim text-black font-bold rounded-full px-8 py-3.5 text-sm transition-all shadow-glow cursor-pointer"
+        >
+          Create your first clips
+        </button>
       </Reveal>
     </section>
   );

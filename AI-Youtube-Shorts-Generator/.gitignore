@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.python-runtimes/
 output/
 *.mp4
 .DS_Store

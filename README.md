@@ -1,30 +1,47 @@
 # ClipNova
-Paste a YouTube link and get ranked vertical short clips. ClipNova uses the bundled AI YouTube Shorts Generator for downloading, long-video transcription, highlight ranking, and clip rendering.
+Paste a YouTube link or upload a video file and get ranked vertical, portrait, or square short clips with synced `.srt` captions. ClipNova uses the bundled AI YouTube Shorts Generator for downloading, long-video transcription, highlight ranking, and clip rendering.
 
-## Install (Windows)
+## Prerequisites (Windows)
 
 - Node.js 18+
 - Python 3.10–3.12 with the Python Launcher (`py`)
-- FFmpeg on PATH (`winget install Gyan.FFmpeg`)
-- A Gemini or OpenAI API key for highlight ranking
+- FFmpeg (`winget install Gyan.FFmpeg`)
+- Optional: Gemini or OpenAI API key for LLM highlight ranking (falls back to offline heuristic scoring without a key)
 
-Install the generator dependencies:
+Install the Python generator dependencies:
 
 ```powershell
 cd AI-Youtube-Shorts-Generator
-py -m venv venv
-.\venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-local.txt
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-local.txt
 Copy-Item .env.example .env
 ```
 
-Edit `AI-Youtube-Shorts-Generator/.env` if you want LLM highlight ranking: for Gemini set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY=...`; for OpenAI set `LLM_PROVIDER=openai` and `OPENAI_API_KEY=...`. Without a key, local ranking is used. The faster-whisper `tiny` model downloads on the first run for quicker CPU transcription. Set `LOCAL_WHISPER_MODEL=base` or `small` for better accuracy at the cost of speed.
+Edit `AI-Youtube-Shorts-Generator/.env` to configure LLM highlight ranking (`LLM_PROVIDER=gemini` with `GEMINI_API_KEY=...`, or `LLM_PROVIDER=openai` with `OPENAI_API_KEY=...`). Without an API key, offline transcript scoring is used automatically.
 
 ## Run
 
-Terminal 1: `cd backend && npm install && npm start` (`http://localhost:5000`)
+Terminal 1 (Backend on `http://localhost:5000`):
+```powershell
+cd backend
+npm install
+npm start
+```
 
-Terminal 2: `cd frontend && npm install && npm run dev` (`http://localhost:5173`)
+Terminal 2 (Frontend on `http://localhost:5173`):
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-Submit a YouTube video link in ClipNova. Long videos are transcribed, then highlights are ranked by the configured LLM or local transcript cues. Clips fit the full source frame into a 9:16 video with padding instead of cutting off the sides. Completed job files expire after 24 hours.
+## Features
+
+- User accounts with persistent workspaces and project history
+- YouTube URL (watch, Shorts, Live) and direct video upload (MP4, MOV, MKV, WebM, AVI, M4V up to 3 GB)
+- Background processing queue with live progress tracking, cancellation, and retry
+- Configurable clip count, aspect ratio (`9:16`, `4:5`, `1:1`), and language (`auto`, `en`, `hi`)
+- Range-streamed clip preview, individual MP4 & `.srt` caption downloads, and one-click ZIP export
+- Automatic 7-day media retention cleanup (`JOB_TTL_HOURS` configurable in `backend/.env`)
 
 Use only videos you own or have permission to use.
